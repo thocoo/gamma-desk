@@ -323,7 +323,12 @@ class DockTab(DockTabBase):
         
     def addWidget(self, widget, title=None):
         if isinstance(widget, BasePanel):
-            self.addTab(widget, title)       
+            self.addTab(widget, title)
+            # Set the icon if the panel has a classIconFile attribute
+            if hasattr(widget.__class__, 'classIconFile'):
+                icon = QIcon(widget.__class__.classIconFile)
+                tab_index = self.indexOf(widget)
+                self.setTabIcon(tab_index, icon)
             self.set_tab_header(widget, title)
         else:
             self.addTab(widget, title)
@@ -354,7 +359,12 @@ class DockTag(DockTabBase):
             self.setPalette(pal)     
 
         if isinstance(widget, BasePanel):    
-            self.addTab(widget, title)       
+            self.addTab(widget, title)
+            # Set the icon if the panel has a classIconFile attribute
+            if hasattr(widget.__class__, 'classIconFile'):
+                icon = QIcon(widget.__class__.classIconFile)
+                tab_index = self.indexOf(widget)
+                self.setTabIcon(tab_index, icon)
             self.set_tab_header(widget, title)
         else:
             self.addTab(widget, title)    
