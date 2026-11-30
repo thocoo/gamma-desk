@@ -356,6 +356,8 @@ class BasePanel(QMainWindow):
             self.pull_menu_from_main()                                  
 
     def show_me(self):        
+        from ..ezdock.dockwidgets import DockTab, DockTag
+        
         container = self.get_container()
         if not container is None:
             window = container.parent()
@@ -364,7 +366,17 @@ class BasePanel(QMainWindow):
             else:
                 window.show()
             window.raise_()
-            gui.qapp.setActiveWindow(window)            
+            gui.qapp.setActiveWindow(window)
+            
+            # If this panel is in a tab that's not currently visible, show it
+            parent = self.parent()
+            while parent is not None:
+                if isinstance(parent, (DockTab, DockTag)):
+                    tab_index = parent.indexOf(self)
+                    if tab_index >= 0:
+                        parent.setCurrentIndex(tab_index)
+                    break
+                parent = parent.parent()
         else:
             self.show()
 
