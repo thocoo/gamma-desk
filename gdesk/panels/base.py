@@ -152,6 +152,7 @@ def selectThisPanel(widget):
        
 
 class BasePanel(QMainWindow):
+    
     panelCategory = None
     panelShortName = None
     userVisible = True
@@ -169,7 +170,7 @@ class BasePanel(QMainWindow):
         
         self.bindings = []
         
-        self.long_title = self.short_title        
+        self.long_title = ''
         self.setWindowTitle(self.short_title)
         
         self.setFocusPolicy(Qt.StrongFocus)
@@ -193,7 +194,10 @@ class BasePanel(QMainWindow):
 
     @property
     def short_title(self):
-        return f'{self.category}#{self.panid}'
+        if not self.long_title == '':
+            return self.long_title
+        else:        
+            return f'{self.category}#{self.panid}'
     
     @property
     def baseWindow(self):

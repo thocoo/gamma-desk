@@ -122,6 +122,48 @@ class DockTabBar(QTabBar):
         return window, node        
 
 
+class FuncToPanel(object):
+    def __init__(self, func, *args):
+        self.func = func
+        self.args = args
+                        
+    def __call__(self):
+        self.func(*self.args)
+        
+        
+class PanelBindMenu(QtWidgets.QMenu):
+    
+    def __init__(self, parent, dock):
+        super().__init__('Bind To', parent=parent)
+        
+        self.dock = dock
+        self.aboutToShow.connect(self.createMenu)
+
+    def createMenu(self):
+        panel = self.dock.currentWidget()
+        
+        self.clear()
+        self.actions = []
+
+        bindMenu = panel.bindMenu
+                    
+        for category in bindMenu.categories:
+            if not category in bindMenu.panels.keys(): continue
+            panels = bindMenu.panels[category]
+            keys = sorted(panels.keys())
+            for panid in keys:
+                if category == bindMenu.parent().category and panid == bindMenu.parent().panid: continue
+                panel = panels[panid]
+                action = QAction(panel.windowTitle())
+                action.setCheckable(True)
+                action.setChecked((category, panel.panid) in bindMenu.panel.bindings)
+                action.triggered.connect(FuncToPanel(bindMenu.func, category, panel.panid))
+                self.addAction(action)
+                self.actions.append(action)  
+                
+            self.addSeparator()            
+
+
 class DockTabBase(DockBase, QTabWidget):
 
     def __init__(self, parent=None, collapse=None):
@@ -150,6 +192,9 @@ class DockTabBase(DockBase, QTabWidget):
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'menubar.png'))))
             self.pinMenu.addAction(QtWidgets.QAction('Show/Hide Status Bar', self, triggered=self.toggleStatusBar,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'status_bar.png'))))
+            #self.pinMenu.addAction(QtWidgets.QAction('Bind', self, triggered=self.showBindMenu))
+            self.bindMenu = PanelBindMenu(self, self)            
+            self.pinMenu.addMenu(self.bindMenu)    
             self.toprightbtn.setMenu(self.pinMenu)
         
         if collapse == 'h':
@@ -269,7 +314,6 @@ class DockTabBase(DockBase, QTabWidget):
         
         bindButton = QToolButton(widget)
         bindButton.setIcon(gui.qapp.bindicon)
-        #bindButton.setFixedHeight(26)
         bindButton.setCheckable(True)
         
         if widget.isSelected():            
@@ -280,9 +324,10 @@ class DockTabBase(DockBase, QTabWidget):
         # Extra auto-refresh.
         refresh_bind_button_menu = partial(self.refresh_bind_menu, bindButton)
         bindButton.clicked.connect(refresh_bind_button_menu)
-
+ 
         bindButton.setPopupMode(QToolButton.MenuButtonPopup)
         bindButton.setMenu(widget.bindMenu)           
+        
         bindButton.setFixedHeight(self.tabBar().fontheight + 4)
         
         gui.qapp.panels.ezm.add_button_to_bindgroup(widget.category, widget.panid, bindButton)
@@ -311,7 +356,7 @@ class DockTabBase(DockBase, QTabWidget):
         if statusBar.isVisible():
             statusBar.hide()
         else:
-            statusBar.show()           
+            statusBar.show()            
         
         
 class DockTab(DockTabBase):
