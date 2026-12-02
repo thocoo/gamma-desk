@@ -299,13 +299,22 @@ class DockTabBase(DockBase, QTabWidget):
             self.collapsed = True
             self.topleftbtn.setChecked(True)                     
 
-    def refresh_bind_menu(self, bindButton, *args, **kwargs):
+    def refresh_bind_menu(self, bindButton, index, *args, **kwargs):
         # Trick: first enforce a refresh of the bind menu.
         # Then show it.
         # Previously, code was relying on showEvent() being called to do the refresh,
         # but recent PySide versions seem to have more agressive caching.
-        bindButton.menu().refresh()
-        bindButton.showMenu()
+        #bindButton.menu().refresh()
+        widget = bindButton.parent().parent().widget(index)
+                        
+        #Show the panel menu
+        menu = QMenu('menu')
+        for child in widget.menuBar().children():
+            #One of the QMenu children seems to be itself
+            if isinstance(child, QMenu) and child.title() != '':
+                menu.addMenu(child)                        
+        menu.exec_(QCursor.pos())
+
 
     def set_tab_header(self, widget, title):
         # Bind button is the 'chain links' button.
@@ -322,11 +331,11 @@ class DockTabBase(DockBase, QTabWidget):
         bindButton.clicked.connect(widget.select)
 
         # Extra auto-refresh.
-        refresh_bind_button_menu = partial(self.refresh_bind_menu, bindButton)
+        refresh_bind_button_menu = partial(self.refresh_bind_menu, bindButton, index)
         bindButton.clicked.connect(refresh_bind_button_menu)
  
         bindButton.setPopupMode(QToolButton.MenuButtonPopup)
-        bindButton.setMenu(widget.bindMenu)           
+        #bindButton.setMenu(widget.bindMenu)           
         
         bindButton.setFixedHeight(self.tabBar().fontheight + 4)
         
