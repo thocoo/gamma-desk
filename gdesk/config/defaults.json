@@ -1,6 +1,7 @@
 {
   "application_name": "gdesk",
   "organization_name": "Gamma Desk",
+  "show_panels_dialog": true,
   "path_log": "%USERPROFILE%/AppData/Local/Gamma-Desk",  
   "max_log_paths": 10,
   "high_dpiscaling": true,

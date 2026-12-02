@@ -76,9 +76,9 @@ class MainWindow(QMainWindow):
         self.createStatusBar()
         self.statusBar().hide()        
         
-        #Hiding panelsDialog will disable all shortcuts
+        #Enable/disable all application shortcuts
         sc = QShortcut(QKeySequence("Ctrl+Shift+Alt+F12"), self, 
-            lambda: self.qapp.panelsDialog.setVisible(not self.qapp.panelsDialog.isVisible()))
+            lambda: self.qapp.toggleShortCuts())
         sc.setContext(Qt.ApplicationShortcut)
 
         self.moveQueued.connect(self.moveWindow, Qt.QueuedConnection)                
@@ -289,7 +289,9 @@ class MainWindow(QMainWindow):
         #Unregister this window
         self.qapp.windows.pop(self.name)
         self.qapp.panels.ezm.containers.pop(self.name)
-        self.deleteLater()        
+        # Move the shortcuts away before the window gets deleted with them
+        self.qapp.retargetShortCuts()
+        self.deleteLater()
         self.qapp.hideWindow()
 
     def getWidgetUnderMouse(self):
