@@ -138,6 +138,9 @@ class GuiApplication(QApplication):
 
         super().__init__(argv)
 
+        # True while quit() is closing the windows, see quit()
+        self.quitting = False
+
         # Configure app name so that WM_CLASS can be recognized by the desktop environment.
         self.setApplicationName(config.get("application_name", "gdesk"))
         self.setOrganizationName(config.get("organization_name", "Gamma Desk"))
@@ -393,6 +396,19 @@ class GuiApplication(QApplication):
     def waitCursor(self, message=None):
         return WaitCursorContext(self, message)
                 
+    def quit(self, *args):
+        # *args: menu actions may pass the checked state
+        # On Qt 6, quit() first asks every top-level window to close and
+        # cancels the quit if one refuses. The Panels Dialog refuses while
+        # another window is visible, so depending on the (arbitrary) order
+        # of the windows, quit() did nothing.
+        # Flag the quit so the windows accept to close.
+        self.quitting = True
+        try:
+            super().quit()
+        finally:
+            self.quitting = False
+
     def hideWindow(self, window=None):
         if not window is None:
             window.hide()
@@ -400,7 +416,7 @@ class GuiApplication(QApplication):
         #Close if no window visible
         visibles = [win.isVisible() for win in self.windows.values()]
         
-        if sum(visibles) == 0:
+        if sum(visibles) == 0 and not self.quitting:
             self.panelsDialog.showNormal()                               
             
     def setBusyCursor(self):
