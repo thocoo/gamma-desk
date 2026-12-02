@@ -3,7 +3,6 @@ from collections.abc import Iterable
 from queue import Queue
 
 import logging
-from turtle import left
 
 logger = logging.getLogger(__name__)
 
