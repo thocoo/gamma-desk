@@ -411,7 +411,7 @@ class MainDialog(QtWidgets.QMainWindow):
                 allHidden = False
                 break
 
-        if allHidden:
+        if allHidden or self.qapp.quitting:
             event.accept()
 
         else:
