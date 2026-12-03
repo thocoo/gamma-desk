@@ -64,42 +64,6 @@ class CheckMenu(QtWidgets.QMenu):
         return action        
 
 
-class PanelsMenu(QMenu):
-
-    def __init__(self, parent, name, categories, func):
-        super().__init__(name, parent)
-        qapp = QApplication.instance() 
-        self.panels = qapp.panels
-        self.categories = categories
-        self.panel = func.__self__
-        self.func = func
-        self.aboutToShow.connect(self.refresh)
-
-    def refresh(self):
-        """Refresh the 'bind' actions."""
-        self.initactions()
-
-    def initactions(self):
-        self.clear()
-        
-        self.actions = []
-       
-        for category in self.categories:
-            if not category in self.panels.keys(): continue
-            panels = self.panels[category]
-            keys = sorted(panels.keys())
-            for panid in keys:
-                if category == self.parent().category and panid == self.parent().panid: continue
-                panel = panels[panid]
-                action = QAction(panel.windowTitle())
-                action.setCheckable(True)
-                action.setChecked((category, panel.panid) in self.panel.bindings)
-                action.triggered.connect(FuncToPanel(self.func, category, panel.panid))
-                self.addAction(action)
-                self.actions.append(action)  
-                
-            self.addSeparator()
-
 class MyStatusBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent) 
@@ -249,7 +213,7 @@ class BasePanel(QMainWindow):
         return action
     
     def addBaseMenu(self, bindCategories=[]):
-        self.bindMenu = PanelsMenu(self, 'bind to', bindCategories, self.toggleBindingTo)
+        self.bindCategories = bindCategories
         self.menuBar().hide()        
 
     def toggleBindingTo(self, category, panid):

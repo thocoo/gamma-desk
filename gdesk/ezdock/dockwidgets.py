@@ -140,24 +140,24 @@ class PanelBindMenu(QtWidgets.QMenu):
         self.aboutToShow.connect(self.createMenu)
 
     def createMenu(self):
-        panel = self.dock.currentWidget()
+        this_panel = self.dock.currentWidget()
         
         self.clear()
         self.actions = []
 
-        bindMenu = panel.bindMenu
-                    
-        for category in bindMenu.categories:
-            if not category in bindMenu.panels.keys(): continue
-            panels = bindMenu.panels[category]
+        #bindMenu = panel.bindMenu
+
+        for category in this_panel.bindCategories:
+            if not category in gui.qapp.panels.keys(): continue
+            panels = gui.qapp.panels[category]
             keys = sorted(panels.keys())
             for panid in keys:
-                if category == bindMenu.parent().category and panid == bindMenu.parent().panid: continue
+                if category == this_panel.category and panid == this_panel.panid: continue
                 panel = panels[panid]
                 action = QAction(panel.windowTitle())
                 action.setCheckable(True)
-                action.setChecked((category, panel.panid) in bindMenu.panel.bindings)
-                action.triggered.connect(FuncToPanel(bindMenu.func, category, panel.panid))
+                action.setChecked((category, panel.panid) in this_panel.bindings)
+                action.triggered.connect(FuncToPanel(this_panel.toggleBindingTo, category, panel.panid))
                 self.addAction(action)
                 self.actions.append(action)  
                 
