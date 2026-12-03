@@ -28,12 +28,13 @@ class NewPanelMenu(QtWidgets.QMenu):
             self.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'application_add.png')))
 
         self.initactions()
+        self.aboutToShow.connect(self.onAboutToShow)
 
     @property
     def panels(self):
         return QtWidgets.QApplication.instance().panels
 
-    def showEvent(self, event):
+    def onAboutToShow(self):
         self.showpos = QtGui.QCursor().pos()
         self.initactions()
 
@@ -81,8 +82,9 @@ class PanelMenu(QtWidgets.QMenu):
         if showIcon:
             self.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'application_get.png')))
         self.initactions()
+        self.aboutToShow.connect(self.onAboutToShow)
 
-    def showEvent(self, event):
+    def onAboutToShow(self):
         if not hasattr(gui, 'qapp'): return
         self.initactions()
 
@@ -144,13 +146,14 @@ class WindowMenu(QtWidgets.QMenu):
         if showIcon:
             self.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'application_double.png')))
         self.initactions()
+        self.aboutToShow.connect(self.onAboutToShow)
 
     @property
     def windows(self):
         return QtWidgets.QApplication.instance().windows
 
-    def showEvent(self, event):
-        if not hasattr(gui, 'qapp'): return 
+    def onAboutToShow(self):
+        if not hasattr(gui, 'qapp'): return
         self.initactions()
 
     def preview(self):
@@ -204,12 +207,13 @@ class LayoutMenu(QtWidgets.QMenu):
             self.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'layout_content.png')))
 
         self.initactions()
+        self.aboutToShow.connect(self.onAboutToShow)
 
     @property
     def panels(self):
         return QtWidgets.QApplication.instance().panels
 
-    def showEvent(self, event):
+    def onAboutToShow(self):
         self.initactions()
 
     def initactions(self):
