@@ -110,6 +110,26 @@ class WaitCursorContext(object):
             self.window.statusBar().clearMessage()                       
 
       
+class ShortCutHostWatcher(QtCore.QObject):
+    """
+    Re-host the application shortcuts when a candidate host window is shown or hidden.
+
+    A QShortcut only fires while its parent widget is visible, even with
+    Qt.ApplicationShortcut context. The application shortcuts are therefore
+    kept on a visible window.
+    """
+
+    def __init__(self, qapp):
+        super().__init__(qapp)
+        self.qapp = qapp
+
+    def eventFilter(self, obj, event):
+        if event.type() in (QtCore.QEvent.Show, QtCore.QEvent.Hide):
+            # Defer, so the visibility state is final when retargeting.
+            QtCore.QTimer.singleShot(0, self.qapp.retargetShortCuts)
+        return False
+
+
 class GuiApplication(QApplication):
     lastWindowId = 0
 
@@ -197,9 +217,16 @@ class GuiApplication(QApplication):
         # Must be created after appIcon exists (set above) - a window
         # constructed before the app has an icon can end up with no taskbar
         # icon at all even after setWindowIcon() is called on it later.
+        self.appShortCuts = []
+        self.appShortCutsEnabled = True
+        self.shortCutHostWatcher = ShortCutHostWatcher(self)
+
         self.panelsDialog = MainDialog(self.panels)
         self.panelsDialog.setWindowIcon(self.appIcon)
-        self.panelsDialog.showMinimized()
+        self.panelsDialog.installEventFilter(self.shortCutHostWatcher)
+
+        if config.get('show_panels_dialog', True):
+            self.panelsDialog.showMinimized()
         
         
     def screenInfo(self):
@@ -244,9 +271,30 @@ class GuiApplication(QApplication):
         
         
     def setShortCut(self, keySequence, func):
-        sc = QShortcut(QKeySequence(keySequence), self.panelsDialog, func)
+        sc = QShortcut(QKeySequence(keySequence), self.shortCutHost(), func)
         sc.setContext(Qt.ApplicationShortcut)
+        sc.setEnabled(self.appShortCutsEnabled)
+        self.appShortCuts.append(sc)
         return sc
+
+    def shortCutHost(self):
+        """
+        Return the widget to host the application shortcuts on.
+
+        The Panels Dialog is preferred, otherwise the first visible window.
+        Falls back to the Panels Dialog if nothing is visible.
+        """
+        candidates = [self.panelsDialog] + list(self.windows.values())
+        for widget in candidates:
+            if widget.isVisible():
+                return widget
+        return self.panelsDialog
+
+    def retargetShortCuts(self):
+        host = self.shortCutHost()
+        for sc in self.appShortCuts:
+            if sc.parent() is not host:
+                sc.setParent(host)
         
         
     def setPanelsDialogShortCut(self, keySequence, menuTrace):
@@ -339,6 +387,7 @@ class GuiApplication(QApplication):
             name = f'window {key}'
         self.windows[name] = window = MainWindow(self, name, parentName)
         window.setWindowIcon(self.appIcon)        
+        window.installEventFilter(self.shortCutHostWatcher)
 
         # winId() forces creation of the native window handle so windowHandle()
         # is available immediately, without waiting for show().
@@ -369,8 +418,12 @@ class GuiApplication(QApplication):
     def toggleMenuStatusbar(self):
         self.getActiveWindow().toggleMenuStatusbar()            
         
-    def toggleShortCuts(self):    
-        self.panelsDialog.setVisible(not self.panelsDialog.isVisible())
+    def toggleShortCuts(self):
+        self.appShortCutsEnabled = not self.appShortCutsEnabled
+        for sc in self.appShortCuts:
+            sc.setEnabled(self.appShortCutsEnabled)
+        state = 'enabled' if self.appShortCutsEnabled else 'disabled'
+        logger.info(f'Application shortcuts {state}')
         
     def deleteWindow(self, window):
         if isinstance(window, str):
@@ -379,6 +432,8 @@ class GuiApplication(QApplication):
             winname = window.name        
         window = self.windows.pop(winname)        
         container = self.panels.ezm.containers.pop(winname)
+        # Move the shortcuts away before the window gets deleted with them
+        self.retargetShortCuts()
         window.deleteLater()
         
     def deleteEmptyWindows(self, check=False):
@@ -482,6 +537,9 @@ def eventloop(shell, init_code=None, init_file=None, console_id=0, pictures=None
     # panid = qapp.mainWindow.newThread()
     qapp.newWindow('main', None, width, height)
     qapp.mainWindow.show()
+    # Host the shortcuts on a visible window right away, not only once
+    # the event loop handles the deferred retarget of the show event.
+    qapp.retargetShortCuts()
     
     # qtRectangle = qapp.mainWindow.frameGeometry()    
     # centerPoint = desktopGeometry.center()

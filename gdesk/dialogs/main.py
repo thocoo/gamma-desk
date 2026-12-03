@@ -347,7 +347,14 @@ class MainDialog(QtWidgets.QMainWindow):
         self.showNormal()
 
     def accept(self):
-        self.showMinimized()
+        self.dismiss()
+
+    def dismiss(self):
+        """Put the dialog away: minimize it, or hide it if configured so."""
+        if config.get('show_panels_dialog', True):
+            self.showMinimized()
+        else:
+            self.hide()
 
 
     def startCommandServer(self):
@@ -408,7 +415,7 @@ class MainDialog(QtWidgets.QMainWindow):
             event.accept()
 
         else:
-            self.showMinimized()
+            self.dismiss()
             self.callerWindow = None
             event.ignore()
 
