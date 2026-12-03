@@ -317,12 +317,18 @@ class DockTabBase(DockBase, QTabWidget):
 
 
     def set_tab_header(self, widget, title):
-        # Bind button is the 'chain links' button.
-        # It comes with a pop-up menu which is the 'bind' menu.
+        
         index = self.indexOf(widget)
         
-        bindButton = QToolButton(widget)
-        bindButton.setIcon(gui.qapp.bindicon)
+        print(widget.category, widget.panid, widget)
+        
+        if hasattr(widget.__class__, 'classIconFile'):
+            tabIcon = QIcon(widget.classIconFile)
+        else:
+            tabIcon = gui.qapp.bindicon
+        
+        bindButton = QToolButton()
+        bindButton.setIcon(tabIcon)
         bindButton.setCheckable(True)
         
         if widget.isSelected():            
@@ -334,10 +340,9 @@ class DockTabBase(DockBase, QTabWidget):
         refresh_bind_button_menu = partial(self.refresh_bind_menu, bindButton, index)
         bindButton.clicked.connect(refresh_bind_button_menu)
  
-        bindButton.setPopupMode(QToolButton.MenuButtonPopup)
-        #bindButton.setMenu(widget.bindMenu)           
-        
-        bindButton.setFixedHeight(self.tabBar().fontheight + 4)
+        #bindButton.setPopupMode(QToolButton.MenuButtonPopup)
+        #bindButton.setMenu(widget.bindMenu)                   
+        #bindButton.setFixedHeight(self.tabBar().fontheight + 4)
         
         gui.qapp.panels.ezm.add_button_to_bindgroup(widget.category, widget.panid, bindButton)
                 
@@ -378,11 +383,6 @@ class DockTab(DockTabBase):
     def addWidget(self, widget, title=None):
         if isinstance(widget, BasePanel):
             self.addTab(widget, title)
-            # Set the icon if the panel has a classIconFile attribute
-            if hasattr(widget.__class__, 'classIconFile'):
-                icon = QIcon(widget.__class__.classIconFile)
-                tab_index = self.indexOf(widget)
-                self.setTabIcon(tab_index, icon)
             self.set_tab_header(widget, title)
         else:
             self.addTab(widget, title)
@@ -414,11 +414,6 @@ class DockTag(DockTabBase):
 
         if isinstance(widget, BasePanel):    
             self.addTab(widget, title)
-            # Set the icon if the panel has a classIconFile attribute
-            if hasattr(widget.__class__, 'classIconFile'):
-                icon = QIcon(widget.__class__.classIconFile)
-                tab_index = self.indexOf(widget)
-                self.setTabIcon(tab_index, icon)
             self.set_tab_header(widget, title)
         else:
             self.addTab(widget, title)    
