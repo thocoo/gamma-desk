@@ -64,24 +64,20 @@ class DockTabBar(QTabBar):
             if event.button() == Qt.LeftButton:   
                 widget.select()  
 
-    def mouseReleaseEvent(self, event):        
-        widget = self.parent().currentWidget()
+    def mouseReleaseEvent(self, event):  
+
+        movePoint = self.drag_start_pos - event.pos()
+        moveDistance = movePoint.x() ** 2 + movePoint.y() ** 2        
         
         if event.button() == Qt.RightButton:
-            if not self.movingWindow is None:
-                self.movingWindow.windowPlaced()
-                self.movingWindow = None
-                
-            elif isinstance(widget, BasePanel):
-                #Show the panel menu
-                menu = QMenu('menu')
-                for child in widget.menuBar().children():
-                    #One of the QMenu children seems to be itself
-                    if isinstance(child, QMenu) and child.title() != '':
-                        menu.addMenu(child)                        
-                menu.exec_(QCursor.pos())
-        else:
-            super().mouseReleaseEvent(event)    
+            if moveDistance < 32:
+                tab_widget = self.parent()
+                tab_widget.pinMenu.exec_(QCursor.pos())
+            else:
+                self.movingWindow.windowPlaced() 
+
+        # else:
+            # super().mouseReleaseEvent(event)    
 
     def mouseMoveEvent(self, event):
         if self.drag_start_pos is None:
@@ -90,7 +86,8 @@ class DockTabBar(QTabBar):
 
         movePoint = self.drag_start_pos - event.pos()
         moveDistance = movePoint.x() ** 2 + movePoint.y() ** 2
-        if event.buttons() == Qt.RightButton and moveDistance > 32:
+        
+        if event.buttons() == Qt.RightButton and moveDistance >= 32:
             if self.movingWindow is None:
                 pos = self.mapToGlobal(QPoint(0, 0))
                 self.movingWindowOffset = QtGui.QCursor.pos() - pos
@@ -164,7 +161,15 @@ class PanelBindMenu(QtWidgets.QMenu):
                 self.addAction(action)
                 self.actions.append(action)  
                 
-            self.addSeparator()            
+            self.addSeparator()
+            
+            
+class DuplicateMenu(QtWidgets.QMenu):
+
+    def __init__(self, parent, dock):
+        super().__init__('Duplicate', parent=parent)    
+        
+        
 
 
 class DockTabBase(DockBase, QTabWidget):
@@ -185,12 +190,18 @@ class DockTabBase(DockBase, QTabWidget):
             self.pinMenu.addAction(QtWidgets.QAction('Detach', self, triggered=self.detach_current_widget,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'slide_cut.png'))))
             
-            self.pinMenu.addAction(QtWidgets.QAction('Duplicate', self, triggered=self.duplicate,
+            
+            self.duplicateMenu = QtWidgets.QMenu('Duplicate')
+            self.duplicateMenu .setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'application_double.png')))
+            self.pinMenu.addMenu(self.duplicateMenu)
+            
+            self.duplicateMenu.addAction(QtWidgets.QAction('New', self, triggered=self.duplicate,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'application_double.png'))))
-            self.pinMenu.addAction(QtWidgets.QAction('Split Horizontal', self, triggered=self.splitHorizontal,
+            self.duplicateMenu.addAction(QtWidgets.QAction('Split Horizontal', self, triggered=self.splitHorizontal,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'layouts_split.png'))))           
-            self.pinMenu.addAction(QtWidgets.QAction('Split Vertical', self, triggered=self.splitVertical,
+            self.duplicateMenu.addAction(QtWidgets.QAction('Split Vertical', self, triggered=self.splitVertical,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'layouts_split_vertical.png'))))
+                
             self.pinMenu.addSeparator()
             action = QtWidgets.QAction('Screenshot to Clipboard', self, triggered=self.screenShot)
             action.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'lcd_tv_image.png')))
@@ -709,8 +720,9 @@ class DockContainer(QWidget):
                 widget = layout_widget.widget(index)
                 self.show_all(widget)
                 
-    def cycle_tag_level(self):
-        if len(self.panelIds) < 2:
+                
+    def cycle_tag_level(self, boxing=True):
+        if not boxing or len(self.panelIds) < 2:
             self.taglevel = (self.taglevel + 1) % 2
         else:
             self.taglevel = (self.taglevel + 1) % 3
