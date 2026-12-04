@@ -17,8 +17,10 @@ class DockBase(object):
             candidate = candidate.parent()
         return candidate                
         
+        
     def detach(self, to_new_window=True):
         container = self.get_container()
         geo = self.geometry()
         return container.detach('layout', self.category, self.title, to_new_window, geo.width(), geo.height())
   
+

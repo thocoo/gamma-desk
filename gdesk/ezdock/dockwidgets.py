@@ -136,6 +136,9 @@ class PanelBindMenu(QtWidgets.QMenu):
     def __init__(self, parent, dock):
         super().__init__('Bind To', parent=parent)
         
+        icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'application_link.png'))
+        self.setIcon(icon)
+        
         self.dock = dock
         self.aboutToShow.connect(self.createMenu)
 
@@ -178,6 +181,10 @@ class DockTabBase(DockBase, QTabWidget):
             self.pinMenu = QtWidgets.QMenu('pin')            
             if config.get("scroll_area", False):
                 self.pinMenu.addAction(QtWidgets.QAction('Move to Pinned/Scroll Area', self, triggered=self.moveToOtherArea))            
+            
+            self.pinMenu.addAction(QtWidgets.QAction('Detach', self, triggered=self.detach_current_widget,
+                icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'slide_cut.png'))))
+            
             self.pinMenu.addAction(QtWidgets.QAction('Duplicate', self, triggered=self.duplicate,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'application_double.png'))))
             self.pinMenu.addAction(QtWidgets.QAction('Split Horizontal', self, triggered=self.splitHorizontal,
@@ -192,7 +199,6 @@ class DockTabBase(DockBase, QTabWidget):
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'menubar.png'))))
             self.pinMenu.addAction(QtWidgets.QAction('Show/Hide Status Bar', self, triggered=self.toggleStatusBar,
                 icon = QtGui.QIcon(str(respath / 'icons' / ICP / 'status_bar.png'))))
-            #self.pinMenu.addAction(QtWidgets.QAction('Bind', self, triggered=self.showBindMenu))
             self.bindMenu = PanelBindMenu(self, self)            
             self.pinMenu.addMenu(self.bindMenu)    
             self.toprightbtn.setMenu(self.pinMenu)
@@ -218,7 +224,12 @@ class DockTabBase(DockBase, QTabWidget):
         self.title = None   
         self.setAutoFillBackground(True)                
         
-        self.collapsed = False
+        self.collapsed = False        
+        
+        
+    def detach_current_widget(self):
+        self.tabBar().detach()
+        
         
     def duplicate(self):
         panel = self.currentWidget()
@@ -318,9 +329,7 @@ class DockTabBase(DockBase, QTabWidget):
 
     def set_tab_header(self, widget, title):
         
-        index = self.indexOf(widget)
-        
-        print(widget.category, widget.panid, widget)
+        index = self.indexOf(widget)        
         
         if hasattr(widget.__class__, 'classIconFile'):
             tabIcon = QIcon(widget.classIconFile)
