@@ -15,6 +15,7 @@ from qtpy.QtWidgets import (QApplication, QAction, QMainWindow, QPlainTextEdit, 
 
 from ... import config, gui, use
 from ...core import tasks
+from ...gcore.fonts import mono_font
 from ...core.shellmod import Shell
 from ...panels.base import BasePanel, CheckMenu
 from ...dialogs.formlayout import fedit
@@ -181,7 +182,7 @@ class StdInputPanel(QPlainTextEdit):
         self.heightHint = 100
 
     def configure(self, config):
-        console_font = QFont(config['console']['font'], pointSize=config['console']['fontsize'])
+        console_font = mono_font(config['console']['fontsize'], config['console']['font'])
         self.setFont(console_font)
 
         if config['console']['wrap']:
@@ -534,7 +535,7 @@ class StdPlainOutputPanel(QPlainTextEdit):
         return self.parent().parent().parent()
 
     def configure(self, config):
-        console_font = QFont(config['console']['font'], pointSize=config['console']['fontsize'])
+        console_font = mono_font(config['console']['fontsize'], config['console']['font'])
         self.setFont(console_font)
 
         if config['console']['wrap']:

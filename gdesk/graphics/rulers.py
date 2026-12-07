@@ -1,16 +1,15 @@
 from qtpy import QtCore, QtGui, QtWidgets
 from ..utils.ticks import tickValues, Ticks
 
-from gdesk import config
+from gdesk.gcore.fonts import ruler_font
 
-ruler_font = config.get('ruler_font_size', 8)
-ruler_font_sizes = [ruler_font, ruler_font-2, ruler_font-3]
+# Minimum thickness of a ruler, in logical pixels.
+MIN_RULER_EXTENT = 22
 
-FONTS = [
-    QtGui.QFont('Arial', ruler_font_sizes[0]),
-    QtGui.QFont('Arial', ruler_font_sizes[1]),
-    QtGui.QFont('Arial', ruler_font_sizes[2]),
-    ]
+
+def ruler_extent():
+    """Thickness of a ruler: enough for the major labels in the current font."""
+    return max(MIN_RULER_EXTENT, QtGui.QFontMetrics(ruler_font(0)).height() + 2)
 
 GRID_PENS = {
     "Light": [
@@ -46,7 +45,7 @@ class LabelItem(QtWidgets.QGraphicsLineItem):
         self.setLine(0, 0, 0, 10)
         self.setFlags(QtWidgets.QGraphicsItem.ItemIgnoresTransformations)
         self.label = QtWidgets.QGraphicsTextItem(text, self)
-        self.label.setFont(FONTS[level])
+        self.label.setFont(ruler_font(level))
         self.label.setPos(-1, 2)
         
         if grid:
@@ -79,14 +78,20 @@ class yAxisLabel(QtWidgets.QGraphicsLineItem):
         if scene: scene.addItem(self)
         self.setFlags(QtWidgets.QGraphicsItem.ItemIgnoresTransformations)
         
-        self.bgrect = QtWidgets.QGraphicsRectItem(-40, -10, 40, 20, parent=self)
+        self.bgrect = QtWidgets.QGraphicsRectItem(parent=self)
         self.bgrect.setPen(LABEL_LAYOUT[self.color_scheme]["background"][0])
         self.bgrect.setBrush(LABEL_LAYOUT[self.color_scheme]["background"][1])
         
         self.label = QtWidgets.QGraphicsTextItem(text, self)
         self.label.setDefaultTextColor(LABEL_LAYOUT[self.color_scheme]["text"])
-        self.label.setFont(FONTS[fontNumber])
-        self.label.setPos(-self.label.boundingRect().width(), -10)
+        self.label.setFont(ruler_font(fontNumber))
+
+        # Fit the background to the label, which grows with the font.
+        label_rect = self.label.boundingRect()
+        width = max(40, label_rect.width())
+        height = max(20, label_rect.height())
+        self.bgrect.setRect(-width, -height / 2, width, height)
+        self.label.setPos(-label_rect.width(), -height / 2)
         
     def setRightAlign(self):
         self.label.setPos(2 - self.label.boundingRect().width(), 2)        
@@ -153,16 +158,18 @@ class TickedRuler(QtWidgets.QGraphicsPolygonItem):
             self.axline.setLine(0, start, 0, stop)
         
     def init_bg(self, bg_color):
+        extent = ruler_extent()
+
         if self.orientation == 0:
-            self.bgrect = QtWidgets.QGraphicsRectItem(-1e6, 0, 2e6, 22, parent=self)
+            self.bgrect = QtWidgets.QGraphicsRectItem(-1e6, 0, 2e6, extent, parent=self)
             self.axline = QtWidgets.QGraphicsLineItem(self.start, 0, self.stop, 0, parent=self)
                 
         if self.orientation == 90:
-            self.bgrect = QtWidgets.QGraphicsRectItem(0, -1e6, 22, 2e6, parent=self)
+            self.bgrect = QtWidgets.QGraphicsRectItem(0, -1e6, extent, 2e6, parent=self)
             self.axline = QtWidgets.QGraphicsLineItem(0, self.start, 0, self.stop, parent=self)
             
         if self.orientation == -90:
-            self.bgrect = QtWidgets.QGraphicsRectItem(-22, -1e6, 22, 2e6, parent=self)
+            self.bgrect = QtWidgets.QGraphicsRectItem(-extent, -1e6, extent, 2e6, parent=self)
             self.axline = QtWidgets.QGraphicsLineItem(0, self.start, 0, self.stop, parent=self)
             
         self.bgrect.setFlags(QtWidgets.QGraphicsItem.ItemIgnoresTransformations)

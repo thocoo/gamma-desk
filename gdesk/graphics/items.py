@@ -2,6 +2,7 @@ import numpy as np
 from qtpy import QtCore, QtGui, QtWidgets
 from qtpy.QtGui import QColor
 from .functions import arrayToQPath
+from ..gcore.fonts import ruler_font
 
 QtSignal = QtCore.Signal
 
@@ -70,7 +71,7 @@ class LabelItem(QtWidgets.QGraphicsPolygonItem):
         #self.setFlag(QtWidgets.QGraphicsItem.ItemIsSelectable, False)
         
         self.label = QtWidgets.QGraphicsTextItem('', self)
-        self.label.setFont(QtGui.QFont('Arial', 8))
+        self.label.setFont(ruler_font(0))
         # set text color to black to also make it readable in dark mode
         self.label.setDefaultTextColor(QtGui.QColor(0,0,0))
         self.label.setPos(-1, 0)
@@ -125,7 +126,7 @@ class YLabelItem(QtWidgets.QGraphicsPolygonItem):
         self.setFlag(QtWidgets.QGraphicsItem.ItemIsMovable, True)
         
         self.label = QtWidgets.QGraphicsTextItem('', self)
-        self.label.setFont(QtGui.QFont('Arial', 8))
+        self.label.setFont(ruler_font(0))
         self.label.setDefaultTextColor(pen_color)
 
         self.offset = 0

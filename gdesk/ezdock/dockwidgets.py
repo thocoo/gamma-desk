@@ -30,12 +30,15 @@ class DockTabBar(QTabBar):
         super().__init__(*args, **kwargs)                
         self.setMovable(True) 
 
-        fontmetric = QtGui.QFontMetrics(self.font())
-        self.fontheight = fontmetric.height()       
-
         self.movingWindow = None
         self.movingWindowOffset = None
         self.drag_start_pos = None
+
+    @property
+    def fontheight(self):
+        # Measured on demand: the font can change after construction
+        # (application font, theme or style change).
+        return QtGui.QFontMetrics(self.font()).height()
 
     def add_tab_menu(self, index, leftWidget, rightWidget=None):                
         if index >= 0:
@@ -290,6 +293,18 @@ class DockTabBase(DockBase, QTabWidget):
 
         return new_panids
 
+    def fit_tab_height(self):
+        """Size the tabs to the current font; redone when the font changes."""
+        self._fit_tab_height = True
+        stylesheet = f"QTabBar::tab {{ height: {self.tabBar().fontheight + 6}px; }}"
+        if self.styleSheet() != stylesheet:
+            self.setStyleSheet(stylesheet)
+
+    def changeEvent(self, event):
+        super().changeEvent(event)
+        if event.type() == QtCore.QEvent.FontChange and getattr(self, '_fit_tab_height', False):
+            self.fit_tab_height()
+
     def moveToOtherArea(self):
         self.get_dock_box().moveToOtherArea(self)
         
@@ -398,7 +413,7 @@ class DockTab(DockTabBase):
     
     def __init__(self, parent=None, collapse=None):
         super().__init__(parent, collapse)  
-        self.setStyleSheet("QTabBar::tab { height: " +  str(self.tabBar().fontheight + 6) + ";}")        
+        self.fit_tab_height()
         
     def addWidget(self, widget, title=None):
         if isinstance(widget, BasePanel):
@@ -427,7 +442,7 @@ class DockTag(DockTabBase):
             self.setPalette(pal)
 
         else:
-            self.setStyleSheet("QTabBar::tab { height: " +  str(self.tabBar().fontheight + 6) + ";}")
+            self.fit_tab_height()
             pal = self.palette()     
             pal.setColor(QPalette.Base, QColor(242,242,242))
             self.setPalette(pal)     

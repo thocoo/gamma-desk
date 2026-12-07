@@ -16,6 +16,7 @@ from qtpy.QtWidgets import (QApplication, QAction, QMainWindow, QPlainTextEdit, 
 
 from ...panels import CheckMenu
 from ...panels.base import MyStatusBar
+from ...gcore.fonts import mono_font
 
 here = Path(__file__).parent.absolute()
 respath = Path(config['respath'])
@@ -71,7 +72,7 @@ class ValuePanel(MyStatusBar):
         super().__init__(parent=parent)    
         self.panel = parent.panel        
         
-        console_font = QFont(config['console']['font'], pointSize=config['console']['fontsize'])                      
+        console_font = mono_font()
         
         self.xy = QLabel('0,0')
         self.vallab = QLabel('V')
@@ -130,7 +131,7 @@ class ContrastPanel(MyStatusBar):
 
         self.panel = parent.panel
         
-        console_font = QFont(config['console']['font'], pointSize=config['console']['fontsize'])
+        console_font = mono_font()
 
         self.offsetlab = QLabel('B')
         self.offset = QLineEdit('0')
@@ -269,7 +270,6 @@ class StatusPanel(QWidget):
         hboxlayout.setSpacing(0)
         self.setLayout(hboxlayout)
                 
-        #self.fitHeightToFont()        
         hboxlayout.addWidget(self.chooseWidgetBtn)                       
 
         #splitter = QSplitter(self)        
@@ -281,14 +281,6 @@ class StatusPanel(QWidget):
         #splitter.setSizes([100, 100, 300, 300])
         
     
-    def fitHeightToFont(self):
-        # This give problems if screen scaling happens later
-        # Font size is not neccassary remaining the same
-        fontmetric = QtGui.QFontMetrics(self.font())
-        fontheight = fontmetric.height()
-        self.setFixedHeight(fontheight + 2)          
-        
-
     def addMenuItem(self, menu, text, triggered, checkcall=None, enabled=True, statusTip=None, icon=None, enablecall=None):                   
         action = QAction(text, self, enabled=enabled, statusTip=statusTip)
         action.triggered.connect(triggered)        

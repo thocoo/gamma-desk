@@ -72,10 +72,9 @@ class MyStatusBar(QWidget):
         hboxlayout.setSpacing(0)             
         self.setLayout(hboxlayout)
 
-        #self.setMinimumWidth(100)                     
-        fontmetric = QtGui.QFontMetrics(self.font())
-        fontheight = fontmetric.height()
-        self.setFixedHeight(fontheight + 2)        
+        # Take the height the child widgets need for their current font,
+        # instead of a fixed height measured once from our own font.
+        self.setSizePolicy(QtWidgets.QSizePolicy.Preferred, QtWidgets.QSizePolicy.Fixed)
 
         #pal = self.palette()  
         #pal.setColor(QtGui.QPalette.Base, QtGui.QColor(192,192,192))     
