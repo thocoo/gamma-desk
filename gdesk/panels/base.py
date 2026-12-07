@@ -285,23 +285,31 @@ class BasePanel(QMainWindow):
         
     def isSelected(self):
         return self.qapp.panels.selected(self.category).panid == self.panid
+        
 
     def push_menu_to_main(self):
         mainWindow = self.baseWindow 
         if mainWindow is None: return
-        mainWindow.remove_panel_menu()                     
+        mainWindow.remove_panel_menu()
+        mainWindow.panelsDialogBtn.setIcon(QtGui.QIcon(self.classIconFile))        
+        mainWindow.panelsDialogBtn.setText(self.short_title)
         
         for child in self.menuBar().children():            
             if isinstance(child, QMenu) and child.title() != '':  
                 mainWindow.menuBar().addMenu(child)
                         
         self.menuBar().hide()
+        
 
     def pull_menu_from_main(self):
         mainWindow = self.baseWindow
         if mainWindow is None: return
         menubar = self.menuBar()        
         mainWindow.remove_panel_menu()
+        
+        mainWindow.panelsDialogBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'application_view_gallery.png')))
+        mainWindow.panelsDialogBtn.setText('Panels')
+        
         menubar.show()            
 
     def toggleMenu(self):

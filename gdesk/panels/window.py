@@ -162,7 +162,8 @@ class MainWindow(QMainWindow):
         
         self.panelsDialogBtn = QtWidgets.QToolButton(self)
         self.panelsDialogBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'application_view_gallery.png')))
-        self.panelsDialogBtn.clicked.connect(self.qapp.showDialog)   
+        self.panelsDialogBtn.setToolButtonStyle(QtCore.Qt.ToolButtonTextBesideIcon)
+        self.panelsDialogBtn.clicked.connect(lambda: self.panelMenu.exec_(QtGui.QCursor.pos()))   
         self.panelsDialogBtn.setMenu(self.layoutMenu)
         self.panelsDialogBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup) 
         self.menuBar().setCornerWidget(self.panelsDialogBtn, corner= Qt.TopLeftCorner)
