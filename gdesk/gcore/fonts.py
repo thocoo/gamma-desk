@@ -19,6 +19,11 @@ WINDOWS_UI_FAMILY = 'MS Shell Dlg 2'
 RULER_LEVEL_SCALES = (1.0, 0.875, 0.75)
 RULER_MIN_POINT_SIZE = 5.0
 
+# On Windows the rulers keep their original look: Arial at 8/6/5pt.
+WINDOWS_RULER_FAMILY = 'Arial'
+WINDOWS_RULER_POINT_SIZE = 8
+WINDOWS_RULER_LEVEL_OFFSETS = (0, -2, -3)
+
 
 @lru_cache(maxsize=None)
 def _installed_families():
@@ -90,7 +95,14 @@ def ruler_font(level=0):
     """Font for ruler and axis labels, derived from the application font.
 
     config['ruler_font_size'] overrides the size of the major labels.
+    On Windows, Arial is used with the original sizes (8/6/5pt by default).
     """
+    if sys.platform == 'win32' and family_installed(WINDOWS_RULER_FAMILY):
+        base = config.get('ruler_font_size') or WINDOWS_RULER_POINT_SIZE
+        font = QtGui.QFont(WINDOWS_RULER_FAMILY)
+        font.setPointSizeF(max(1, base + WINDOWS_RULER_LEVEL_OFFSETS[level]))
+        return font
+
     base = config.get('ruler_font_size') or app_point_size()
     font = QtGui.QFont(QtWidgets.QApplication.font())
     font.setPointSizeF(max(RULER_MIN_POINT_SIZE, base * RULER_LEVEL_SCALES[level]))
