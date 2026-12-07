@@ -134,13 +134,15 @@ class MainWindow(QMainWindow):
         self.windowMenu = CheckMenu("&Layout Edit")
         self.windowMenu.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'layout_edit.png')))
         self.layoutMenu.addMenu(self.windowMenu)                   
-            
-        self.toolWinAction = QAction(self.winActionLabel(), self, triggered=self.asCheckableToolWindow)
-        self.windowMenu.addActionWithCallback(self.toolWinAction, checkcall=self.isToolWindow)
-            
-        addWindowMenuItem("Distribute", self.container.distribute, 'layouts_six_grid.png')        
+
         addWindowMenuItem("Drop In", lambda: self.qapp.panels.ezm.drop_in(self.container),
             'layouts_body_select.png')
+        
+        addWindowMenuItem("Distribute", self.container.distribute, 'layouts_six_grid.png')                
+        
+        self.toolWinAction = QAction(self.winActionLabel(), self, triggered=self.asCheckableToolWindow)
+        self.windowMenu.addActionWithCallback(self.toolWinAction, checkcall=self.isToolWindow)           
+        
         addWindowMenuItem("Screenshot to Clipboard", self.screenShot, 'lcd_tv_image.png')
         addWindowMenuItem("Cycle Tag Level", self.cycle_tag_level)
         addWindowMenuItem("Full Screen", self.fullScreen, 'view_fullscreen_view.png')
@@ -167,17 +169,24 @@ class MainWindow(QMainWindow):
         
         self.cycleTabBtn = QtWidgets.QToolButton(self)
         self.cycleTabBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'layout_content.png')))
-        self.cycleTabBtn.clicked.connect(self.cycle_tag_level)
+        self.cycleTabBtn.clicked.connect(self.toggle_tag_level)
         self.cycleTabBtn.setMenu(self.windowMenu)
         self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)        
+        #self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.InstantPopup)        
         self.menuBar().setCornerWidget(self.cycleTabBtn, corner= Qt.TopRightCorner)
         
     @property
     def windowName(self):
         return self.name        
         
+        
+    def toggle_tag_level(self):
+        self.container.cycle_tag_level(boxing=False)
+
+        
     def cycle_tag_level(self):
         self.container.cycle_tag_level()
+        
         
     def remove_panel_menu(self):
         main_childs = []
