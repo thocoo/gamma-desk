@@ -105,16 +105,13 @@ class PanelMenu(QtWidgets.QMenu):
 
         self.liveActions = []
 
-        app = getattr(gui, "qapp", None)
-        if app:
-            keyseq = app.menuCallShortCuts['main'].get(('panel', 'previews...'), 'n/a')
-            action = QtWidgets.QAction(f'Previews...\t{keyseq}', triggered=self.preview)
-            self.addAction(action)
-            self.liveActions.append(action)
-            self.addSeparator()
-        else:
-            # Not sure why, but this helps to bring the menu into existence.
-            self.addMenu("(in progress)")
+        qapp =  QtWidgets.QApplication.instance()
+
+        keyseq = qapp.menuCallShortCuts['main'].get(('panel', 'previews...'), 'n/a')
+        action = QtWidgets.QAction(f'Previews...\t{keyseq}', triggered=self.preview)
+        self.addAction(action)
+        self.liveActions.append(action)
+        self.addSeparator()
 
         for category in self.panels.keys():
             panels = self.panels[category]
@@ -170,16 +167,13 @@ class WindowMenu(QtWidgets.QMenu):
 
         self.liveActions = []
 
-        app = getattr(gui, "qapp", None)
-        if app:
-            keyseq = gui.qapp.menuCallShortCuts['main'].get(('window', 'previews...'), 'n/a')
-            action = QtWidgets.QAction(f'Previews...\t{keyseq}', triggered=self.preview)
-            self.addAction(action)
-            self.liveActions.append(action)
-            self.addSeparator()
-        else:
-            # Not sure why, but this helps to bring the menu into existence.
-            self.addMenu("(in progress)")
+        qapp =  QtWidgets.QApplication.instance()
+
+        keyseq = qapp.menuCallShortCuts['main'].get(('window', 'previews...'), 'n/a')
+        action = QtWidgets.QAction(f'Previews...\t{keyseq}', triggered=self.preview)
+        self.addAction(action)
+        self.liveActions.append(action)
+        self.addSeparator()
 
         for window_name in self.windows.keys():
             window = self.windows[window_name]
