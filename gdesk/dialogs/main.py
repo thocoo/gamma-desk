@@ -101,7 +101,7 @@ class PanelMenu(QtWidgets.QMenu):
         self.previews.selectedPanel.show_me()
 
     def initactions(self):
-        self.clear()
+        self.clear()        
 
         self.liveActions = []
 
@@ -122,9 +122,13 @@ class PanelMenu(QtWidgets.QMenu):
             for panid in sorted(panels.keys()):
 
                 panel = self.panels[category][panid]
-                action = QtWidgets.QAction(panel.windowTitle())
+                if panel.panid == selected_panid:
+                    action = QtWidgets.QAction('*' + panel.windowTitle())
+                else:
+                    action = QtWidgets.QAction(panel.windowTitle())
                 action.triggered.connect(CachedArgCall(self.showPanel, panel))
                 action.setCheckable(True)
+                action.setIcon(create_icon_with_disabled_mode(panel.classIconFile))
 
                 if panel.panid == selected_panid:
                     action.setChecked(True)
@@ -197,6 +201,27 @@ class CachedArgCall(object):
 
     def __call__(self):
         self.caller(*self.args, **self.kwargs)
+     
+
+def create_icon_with_disabled_mode(png_path: str) -> QtGui.QIcon:
+    icon = QtGui.QIcon()
+
+    # Load original pixmap
+    color_pixmap = QtGui.QPixmap(png_path)
+
+    # Add color version for normal mode
+    icon.addPixmap(color_pixmap, state=QtGui.QIcon.State.On)
+
+    # Create grayscale version
+    gray_image = color_pixmap.toImage().convertToFormat(
+        QtGui.QImage.Format.Format_Grayscale8
+    )
+    gray_pixmap = QtGui.QPixmap.fromImage(gray_image)
+
+    # Add gray version for disabled mode
+    icon.addPixmap(gray_pixmap, state=QtGui.QIcon.State.Off)
+
+    return icon
 
 
 class LayoutMenu(QtWidgets.QMenu):

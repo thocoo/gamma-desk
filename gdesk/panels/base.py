@@ -120,6 +120,8 @@ class BasePanel(QMainWindow):
     panelCategory = None
     panelShortName = None
     userVisible = True
+    
+    classIconFile = str(respath / 'icons' / 'px16' / 'application.png')
         
     def __init__(self, parent, panid=None, category='console'):
         super().__init__()        
