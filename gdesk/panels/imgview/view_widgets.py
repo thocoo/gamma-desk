@@ -115,6 +115,23 @@ class ValuePanel(MyStatusBar):
             except:
                 self.val.setText(str(val))               
 
+class NumberEdit(QLineEdit):
+    """A line edit that stays wide enough to show a typical value in its current font."""
+
+    typical_text = '65536'
+
+    def minimumSizeHint(self):
+        hint = super().minimumSizeHint()
+        margins = self.textMargins()
+        # 4: QLineEdit's own horizontal margin on both sides
+        text_width = self.fontMetrics().horizontalAdvance(self.typical_text) + 4 + margins.left() + margins.right()
+        option = QtWidgets.QStyleOptionFrame()
+        self.initStyleOption(option)
+        size = self.style().sizeFromContents(
+            QtWidgets.QStyle.CT_LineEdit, option, QtCore.QSize(text_width, hint.height()), self)
+        return QtCore.QSize(max(hint.width(), size.width()), hint.height())
+
+
 class ContrastPanel(MyStatusBar):
 
     """
@@ -134,7 +151,7 @@ class ContrastPanel(MyStatusBar):
         console_font = mono_font()
 
         self.offsetlab = QLabel('B')
-        self.offset = QLineEdit('0')
+        self.offset = NumberEdit('0')
         self.offset.keyPressEvent = types.MethodType(offsetGainKeyPressEvent, self.offset)
         self.offset.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
         self.chooseBlackMenu = QMenu('Black Defaults', self)
@@ -143,7 +160,7 @@ class ContrastPanel(MyStatusBar):
         self.offset.customContextMenuRequested.connect(lambda: self.chooseBlackMenu.exec_(QtGui.QCursor().pos()))         
         
         self.whitelab = QLabel('W')
-        self.white = QLineEdit('1')
+        self.white = NumberEdit('1')
         self.white.keyPressEvent = types.MethodType(blackWhitePressEvent, self.white)
         self.white.setAlignment(Qt.AlignRight | Qt.AlignVCenter)        
         
@@ -157,12 +174,12 @@ class ContrastPanel(MyStatusBar):
         self.white.customContextMenuRequested.connect(lambda: self.chooseWhiteMenu.exec_(QtGui.QCursor().pos())) 
         
         self.gainlab = QLabel('G')
-        self.gain = QLineEdit('1')
+        self.gain = NumberEdit('1')
         self.gain.keyPressEvent = types.MethodType(offsetGainKeyPressEvent, self.gain)
         self.gain.setAlignment(Qt.AlignRight | Qt.AlignVCenter)        
                 
         self.gammalab = QLabel('Γ')
-        self.gamma = QLineEdit('1')
+        self.gamma = NumberEdit('1')
         self.gamma.keyPressEvent = types.MethodType(offsetGainKeyPressEvent, self.gamma)
         self.gamma.setAlignment(Qt.AlignRight | Qt.AlignVCenter)
 
@@ -188,16 +205,16 @@ class ContrastPanel(MyStatusBar):
 
     def setOffsetGainInfo(self, offset, gain, white, gamma):
         if not self.offset.hasFocus():
-            self.offset.setText(f'{offset:8.6g}')
+            self.offset.setText(f'{offset:.6g}')
             self.offset.setCursorPosition(0)
         if not self.gain.hasFocus():
-            self.gain.setText(f'{gain:8.6g}')
+            self.gain.setText(f'{gain:.6g}')
             self.gain.setCursorPosition(0)
         if not self.white.hasFocus():
-            self.white.setText(f'{white:8.6g}')
+            self.white.setText(f'{white:.6g}')
             self.white.setCursorPosition(0)
         if not self.gamma.hasFocus():
-            self.gamma.setText(f'{gamma:8.6g}')
+            self.gamma.setText(f'{gamma:.6g}')
             self.gamma.setCursorPosition(0)
 
 
