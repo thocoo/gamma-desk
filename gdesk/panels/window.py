@@ -70,7 +70,7 @@ class MainWindow(QMainWindow):
         self.container = self.qapp.panels.ezm.new_container(self, self.name)    
         self.setCentralWidget(self.container)
                 
-        self.setWindowTitle(f'[{self.name}]')
+        self.setWindowTitle(f'Gamma Desk [{self.name}]')
         
         self.createMenus()
         self.createStatusBar()
@@ -98,7 +98,7 @@ class MainWindow(QMainWindow):
             self.activePanId = None
             return
             
-        self.setWindowTitle(f'[{self.name}] {panel.long_title}')
+        #self.setWindowTitle(f'[{self.name}] {panel.long_title}')
         self.panelName.setText(panel.short_title)        
         self.activeCategory = panel.category
         self.activePanId = panel.panid
