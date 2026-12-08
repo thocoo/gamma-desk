@@ -17,6 +17,7 @@ from gdesk.panels import BasePanel
 from gdesk.panels.ndim.widget import NdimWidget
 
 respath = pathlib.Path(config['respath'])
+ICP = config.get('icon_px_folder', 'px16')
 
 here = pathlib.Path(__file__).parent.absolute()
 
@@ -37,6 +38,8 @@ class NdimPanel(BasePanel):
     panelCategory = 'ndim'
     panelShortName = 'basic'
     userVisible = True
+
+    classIconFile = str(respath / 'icons' / ICP / 'layers_map.png')
 
     def __init__(self, parent, panid):
         super().__init__(parent, panid, self.panelCategory)
