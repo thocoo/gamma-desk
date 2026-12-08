@@ -277,12 +277,12 @@ class DockTabBase(DockBase, QTabWidget):
             new_panids.append(newpanel.panid)
 
         if isinstance(cols, int):
-            columns = [cols] * rows        
+            cols = [cols] * rows        
 
         # For each column, split the remaining rows downwards.
         for i, head in enumerate(column_heads):
             prev = head
-            for _ in range(columns[i] - 1):
+            for _ in range(cols[i] - 1):
                 newpanel = panel.duplicate(floating=True)
                 container.insert((newpanel.category, newpanel.panid), 'right', (prev.category, prev.panid))
                 prev = newpanel
