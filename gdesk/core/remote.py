@@ -2,6 +2,7 @@ import sys
 import pprint
 import code
 import threading
+import json
 
 
 class RemoteInterpreter:

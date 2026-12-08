@@ -120,7 +120,7 @@ class PanelMenu(QtWidgets.QMenu):
 
                 panel = self.panels[category][panid]
                 if panel.panid == selected_panid:
-                    action = QtWidgets.QAction('*' + panel.windowTitle())
+                    action = QtWidgets.QAction(f'[{panel.windowTitle()}]')
                 else:
                     action = QtWidgets.QAction(panel.windowTitle())
                 action.triggered.connect(CachedArgCall(self.showPanel, panel))
@@ -298,7 +298,9 @@ class MainDialog(QtWidgets.QMainWindow):
 
         self.appMenu = self.menuBar().addMenu("&Application")
         
-        self.appMenu.addAction(QtWidgets.QAction("Start Command Server", self, triggered=self.startCommandServer))
+        self.appMenu.addAction(QtWidgets.QAction("Start Command Server", self,
+            triggered=self.startCommandServer,
+            icon=QtGui.QIcon(str(respath / 'icons' / ICP / 'server_go.png'))))
 
         act = QtWidgets.QAction("Restart", self,
             triggered=self.restart,
