@@ -11,6 +11,7 @@ from qtpy.QtCore import Qt, Signal
 from gdesk import gui
 from ..base import BasePanel, CheckMenu
 from ... import config
+from ...gcore.fonts import mono_font
 from ...dialogs.formlayout import fedit
 
 RESPATH = Path(config['respath'])
@@ -119,8 +120,7 @@ class Statistics(QtWidgets.QWidget):
         
     def initUi(self):        
         self.table = QtWidgets.QTableWidget()                
-        table_font = self.table.font()
-        table_font.setFamily('Consolas')
+        table_font = mono_font(self.table.font().pointSizeF())
         self.table.setFont(table_font)
         self.table.viewport().installEventFilter(self)
         

@@ -35,6 +35,7 @@ from ..core.watcher import CommandServer
 from ..utils import new_id_using_keys
 
 from .qgc import QGarbageCollector
+from .fonts import apply_app_font
 from .threadcom import HandOver
 from .utils import getMenuAction, relax_menu_trace
 
@@ -181,9 +182,6 @@ class GuiApplication(QApplication):
                 
         self.history = History(self.shell.logdir.logpath)
 
-        #self.setFont(QtGui.QFont(config['console']['font'], pointSize=config['console']['fontsize']))
-        self.setFont(QtGui.QFont('MS Shell Dlg 2', pointSize=config['console']['fontsize']))        
-
         if os.name == 'nt':
             # This is needed to display the app icon on the taskbar on Windows 7
             myappid = f'{PROGNAME}' # arbitrary string
@@ -197,6 +195,9 @@ class GuiApplication(QApplication):
         
         if config.get('style') is not None:
             self.setStyle(config.get('style')) 
+
+        # After setStyle(): a style change resets the per-class fonts.
+        apply_app_font(self)
             
         self.gc = QGarbageCollector(self)
         self.gc.enable()
@@ -545,6 +546,10 @@ def eventloop(shell, init_code=None, init_file=None, console_id=0, pictures=None
         qapp.color_scheme = QGuiApplication.styleHints().colorScheme()
         
     configure_color_scheme(qapp)
+
+    # The dark/light theme setup calls setStyle(), which in Qt 6 resets the
+    # fonts of labels, menus, status bars and buttons to the desktop font.
+    apply_app_font(qapp)
     
     desktopGeometry = QGuiApplication.primaryScreen().availableGeometry()        
     width, height = int(desktopGeometry.width()*3/5), int(desktopGeometry.height()*3/5)
