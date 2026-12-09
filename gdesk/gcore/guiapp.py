@@ -504,6 +504,13 @@ def configure_color_scheme(qapp):
     if force_color_scheme in (None, "Auto"):
         # Use the color scheme as deducted by Qt.
         color_scheme = QApplication.instance().styleHints().colorScheme().name
+        if color_scheme not in ("Dark", "Light"):
+            # Qt reports 'Unknown' when the platform gives no hint (e.g. some
+            # Wayland compositors without a platform theme). Guess from the palette.
+            palette = qapp.palette()
+            window = palette.color(QtGui.QPalette.ColorRole.Window).lightness()
+            text = palette.color(QtGui.QPalette.ColorRole.WindowText).lightness()
+            color_scheme = "Dark" if window < text else "Light"
     elif force_color_scheme in ("Dark", "Light"):
         color_scheme = force_color_scheme
     else:
