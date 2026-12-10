@@ -39,20 +39,13 @@ class CustomMaskMenu(QMenu):
         super().__init__('Select Roi', parent)
         self.imgpanel = self.parent()
         self.setIcon(QtGui.QIcon(str(RESPATH / 'icons' / ICP / 'selection_pane.png')))
-
-
-    def showEvent(self, event):
-        self.initactions()
-        
+        self.aboutToShow.connect(self.initactions)
 
     def initactions(self):
         self.clear()
         self.actions = []
         
-        try:
-            roiNames = self.imgpanel.imviewer.imgdata.customMaskNames()
-        except:
-            roiNames = []
+        roiNames = self.imgpanel.imviewer.imgdata.customMaskNames()
                 
         for roiName in roiNames:
             action = QAction(roiName, self)
@@ -86,9 +79,9 @@ class SelectMenu(CheckMenu):
         self.addSeparator()
             
         basePanel.addMenuItem(self, 'Add Roi Statistics...', self.addMaskStatistics,
-            icon = 'create_from_selection.png')
-            
-        basePanel.addMenuItem(self, 'Remove Roi Statistics...', self.removeMaskStatistics)            
+            icon='shape_square_add.png')
+        basePanel.addMenuItem(self, 'Remove Roi Statistics...', self.removeMaskStatistics,
+            icon='shape_square_delete.png')
                     
         basePanel.addMenuItem(self, "Configure Roi's...", self.configureRois,
             icon = 'layers_map.png')
