@@ -118,7 +118,7 @@ class MaskEditor():
         
 
     def ptp(self, *args, **kwargs):        
-        return self._mask.ptp( *args, **kwargs)
+        return np.ptp(self._mask, *args, **kwargs)
         
         
     def std(self, *args, **kwargs):        
