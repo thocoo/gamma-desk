@@ -227,6 +227,27 @@ class Statistics(QtWidgets.QWidget):
         clipboard = QtWidgets.QApplication.clipboard()
         clipboard.setText(text)
         
+
+    def setReferenceMetric(self):
+        
+        if self.ref_metric is None:
+            ref_metric = 'tn'
+            
+        else:
+            ref_metric = self.ref_metric
+
+        form = [('Reference Metric', ref_metric)]
+        answer = gui.fedit(form, title='Set Reference Metric')        
+        if answer is None: return
+        ref_metric = answer[0]
+        
+        if ref_metric == '':
+            self.ref_metric = None
+        else:
+            self.ref_metric = ref_metric
+            
+        self.formatTable()
+        
     
     @property
     def imviewer(self):
@@ -564,7 +585,7 @@ class StatisticsPanel(BasePanel):
         
         self.addMenuItem(self.editMenu, "Copy", self.statistics.copyTableToClipboard,
             icon=QtGui.QIcon(str(RESPATH / 'icons' / ICP / 'page_copy.png')))
-        
+
         self.addMenuItem(self.editMenu, "Fit Content", self.statistics.fitContent,
             icon=QtGui.QIcon(str(RESPATH / 'icons' / ICP / 'page_width.png')))
         
@@ -605,7 +626,7 @@ class StatisticsPanel(BasePanel):
 
 class StatisticsToolBar(QtWidgets.QToolBar):
 
-    copy = Signal()
+    setrefmetric = Signal()
     refresh = Signal()
     fitContent = Signal()
     clearStats = Signal()
@@ -627,9 +648,9 @@ class StatisticsToolBar(QtWidgets.QToolBar):
         )  
         
         self.addAction(
-            QtGui.QIcon(str(RESPATH / 'icons' / ICP / 'page_copy.png')),
-            'Copy',
-            self.copy.emit,
+            QtGui.QIcon(str(RESPATH / 'icons' / ICP / 'create_from_selection.png')),
+            'Set Reference Metric',
+            self.setrefmetric.emit,
         )
 
         self.addAction(
@@ -653,7 +674,7 @@ class StatisticsToolBar(QtWidgets.QToolBar):
 
     def connectButtons(self, statistics):
         self.refresh.connect(statistics.updateStatistics)
-        self.copy.connect(statistics.copyTableToClipboard)
+        self.setrefmetric.connect(statistics.setReferenceMetric)
         self.fitContent.connect(statistics.fitContent)
         self.clearStats.connect(statistics.clearStatistics)
         self.chooseStatistics.connect(statistics.chooseStatistics)  
