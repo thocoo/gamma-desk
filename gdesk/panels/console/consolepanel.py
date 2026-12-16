@@ -891,8 +891,14 @@ class Console(BasePanel):
             messageBox('No traceback found', 'Info', 'Info')
             return
         
-        cmd = """import pdb;pdb.pm()\n#h help, q quit"""
-        self.exec_cmd(cmd)      
+        def start_pm():
+            import pdb
+            p = pdb.Pdb()
+            p.do_help(None)
+            p.reset()
+            p.interaction(None, sys.last_traceback)
+        
+        self.stdio.task.call_func(start_pm)
 
     def checkAlive(self):
         def response(mode, error_code, result):
