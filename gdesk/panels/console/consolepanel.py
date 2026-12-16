@@ -889,7 +889,7 @@ class Console(BasePanel):
         
     def startPostMortem(self):
         if not hasattr(sys, 'last_traceback') or sys.last_traceback is None:
-            messageBox('No traceback found', 'Info', 'Info')
+            messageBox('No traceback found', 'Post Mortem', 'Info')
             return
         
         def start_pm():
@@ -903,7 +903,7 @@ class Console(BasePanel):
 
     def checkAlive(self):
         def response(mode, error_code, result):
-            messageBox(f'Mode: {mode}\nError Code: {error_code}\nResult: {result}', 'Info', 'Info')
+            messageBox(f'Mode: {mode}\nError Code: {error_code}\nResult: {result}', 'Check Alive', 'Info')
 
         self.stdio.task.flow_alive(response, 5)
 
