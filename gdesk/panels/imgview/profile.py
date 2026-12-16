@@ -6,7 +6,7 @@ from qtpy.QtCore import Qt
 from qtpy.QtGui import QPen, QColor
 
 from ...graphics.plotview import PlotView
-from ...graphics.rulers import TickedRuler, Axis, FONTS
+from ...graphics.rulers import TickedRuler, Axis, ruler_extent
 from ...graphics.items import createCurve
 
 from ...utils.ticks import tickValues
@@ -229,7 +229,7 @@ class ProfilerPanel(QtWidgets.QWidget):
 
     @property
     def ruler_extent(self):
-        return max(22, QtGui.QFontMetrics(FONTS[0]).height() + 2)
+        return ruler_extent()
             
                   
     def repositionYAxis(self):

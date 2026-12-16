@@ -15,6 +15,7 @@ from qtpy.QtGui import QFont, QPainter, QPixmap, QCursor, QColor, QFontMetrics
 from qtpy.QtWidgets import QApplication, QWidget
 
 from ...panels import thisPanel
+from ...gcore.fonts import mono_font
 
 from .imgdata import ImageData, PRE_DEF_MASK_NAMES
 from .roi import SelRoiWidget
@@ -629,7 +630,7 @@ class ImageViewerWidget(QWidget):
         if config['image'].get('pixel_labels', True) and zoom >= 125:
             qp.setPen(QColor(128,128,128))
             
-            font = QFont(config["console"]["font"])
+            font = mono_font()
             fontSize = round(zoom / 10)
             font.setPixelSize(fontSize)
             font.setStyleStrategy(QFont.NoAntialias)            
