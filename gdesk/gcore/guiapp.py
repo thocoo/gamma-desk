@@ -395,13 +395,15 @@ class GuiApplication(QApplication):
 
         # winId() forces creation of the native window handle so windowHandle()
         # is available immediately, without waiting for show().
-        window.winId()
-        window.windowHandle().screenChanged.connect(
-            lambda screen, w=window: logger.info(
-                f"Window '{w.name}' moved to screen '{screen.name()}' "
-                f"(devicePixelRatio={screen.devicePixelRatio()})"
-            )
-        )
+        # But his causes problems witk mouse cursors
+        #   The current mouse cursor becomes the default for the whole application
+        # window.winId()
+        # window.windowHandle().screenChanged.connect(
+            # lambda screen, w=window: logger.info(
+                # f"Window '{w.name}' moved to screen '{screen.name()}' "
+                # f"(devicePixelRatio={screen.devicePixelRatio()})"
+            # )
+        # )
         
         if not height is None and not width is None:
             window.resize(width, height)
