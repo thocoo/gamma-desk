@@ -155,13 +155,15 @@ class ImageViewerBase(BasePanel):
             self.contentChanged.connect(targetPanel.imageContentChanged)
             self.roiChanged.connect(targetPanel.roiChanged)
             self.gainChanged.connect(targetPanel.imageGainChanged)
+            self.contentChanged.emit(self.panid, False)
             
         elif targetPanel.category == 'statistics':
             self.contentChanged.connect(targetPanel.updateStatistics)
             self.roiChanged.connect(targetPanel.formatTable)
+            self.contentChanged.emit(self.panid, False)
             
-        elif targetPanel.category == 'values':
-            self.imviewer.pixelSelected.connect(targetPanel.pick)
+        # elif targetPanel.category == 'values':
+            # self.imviewer.pixelSelected.connect(targetPanel.pick)
             
         return targetPanel
         
@@ -174,6 +176,7 @@ class ImageViewerBase(BasePanel):
             self.visibleRegionChanged.disconnect(targetPanel.changeVisibleRegion)
             
         elif targetPanel.category == 'levels':
+            targetPanel.clear(self.panid)
             self.contentChanged.disconnect(targetPanel.imageContentChanged)
             self.roiChanged.disconnect(targetPanel.roiChanged)
             self.gainChanged.disconnect(targetPanel.imageGainChanged)
@@ -182,8 +185,8 @@ class ImageViewerBase(BasePanel):
             self.contentChanged.disconnect(targetPanel.updateStatistics)            
             self.roiChanged.disconnect(targetPanel.formatTable)
             
-        elif targetPanel.category == 'values':
-            self.imviewer.pixelSelected.disconnect(targetPanel.pick)
+        # elif targetPanel.category == 'values':
+            # self.imviewer.pixelSelected.disconnect(targetPanel.pick)
             
         return targetPanel
     

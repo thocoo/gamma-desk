@@ -401,6 +401,10 @@ class BasePanel(QMainWindow):
         container = self.get_container()
         window, laystruct = container.detach('panel', self.category, self.panid, False)
         self.qapp.processEvents()
+        
+        for category, panid in self.bindings:
+            self.removeBindingTo(category, panid)
+            
         self.qapp.panels.removeBindingsTo(self.category, self.panid)
         self.unregister()
         window.unregister()       

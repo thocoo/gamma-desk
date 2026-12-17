@@ -72,7 +72,7 @@ class LevelPlot(QtWidgets.QWidget):
         self.create_indicator(256, QtGui.QColor(255,127,127), 'W:%0.5g', self.IndicatorWMoved)        
         
         self.curves = dict()                      
-        self.plot_curve('K', np.array([0, 0, 64, 64, 128, 128, 192, 192, 256, 256]), np.array([0, 1, 1, 0, 0, 2, 2, 1, 1, 0]))
+        self.plot_curve((1, 'K'), np.array([0, 0, 64, 64, 128, 128, 192, 192, 256, 256]), np.array([0, 1, 1, 0, 0, 2, 2, 1, 1, 0]))
         
         for indicator in self.indicators:
             indicator.attach_curves(self.curves)
@@ -165,10 +165,15 @@ class LevelPlot(QtWidgets.QWidget):
         self.update_x_ruler()
         self.update_y_ruler()   
 
-    def remove_all_but(self, curve_ids):
+    def remove_all_but(self, curve_ids, panid=None):
         for curveid in list(self.curves.keys()):
+            
+            if not panid is None and isinstance(curveid, tuple):                
+                if not panid == curveid[0]: continue
+                
             if curveid in curve_ids:
                 continue
+                
             oldcurve = self.curves[curveid]
             self.scene.removeItem(oldcurve)
             self.curves.pop(curveid)
@@ -186,7 +191,10 @@ class LevelPlot(QtWidgets.QWidget):
 
         if color is None:
             if oldcolor is None:
-                color = COLORS[curveid]
+                if isinstance(curveid, tuple):                   
+                    color = COLORS[curveid[1]]
+                else:
+                    color = COLORS[curveid]
             else:
                 color = oldcolor
             
@@ -370,6 +378,8 @@ class Levels(QtWidgets.QWidget):
     def updatedCachedHistogram(self, panid):      
         image_panel = self.image_panel(panid)
         
+        if panid is None: panid = image_panel.panid
+        
         chanstats = image_panel.imviewer.imgdata.chanstats 
         #masks = image_panel.imviewer.imgdata.masks 
         
@@ -381,7 +391,7 @@ class Levels(QtWidgets.QWidget):
         
         clr_to_draw = [m for m, chanstat in chanstats.items() if chanstat.is_valid() and chanstat.active and chanstat.hist_visible]  
         
-        self.levelplot.remove_all_but(clr_to_draw)
+        self.levelplot.remove_all_but(clr_to_draw, panid)
         
         for clr in clr_to_draw: 
             chanstat = chanstats[clr]        
@@ -427,7 +437,7 @@ class Levels(QtWidgets.QWidget):
             if len(starts) == 0: continue
             stepsize = chanstat.stepsize(stepmult)
             barstarts, histbar = self.xy_as_steps(starts, hist, stepsize)
-            self.levelplot.plot_curve(clr, barstarts, histbar, color, dim=dim, fill=fill, zero_ends=zero_ends)
+            self.levelplot.plot_curve((panid, clr), barstarts, histbar, color, dim=dim, fill=fill, zero_ends=zero_ends)
             
             if self.panel.gaussview:
                 import scipy.signal
@@ -446,7 +456,7 @@ class Levels(QtWidgets.QWidget):
                     
                 xvec, yvec = self.xy_as_steps(xvec, yvec, stepsize)
                 
-                self.levelplot.plot_curve(f'{clr}_gv', xvec, yvec, color, fill=0)
+                self.levelplot.plot_curve((panid, f'{clr}_gv'), xvec, yvec, color, fill=0)
                     
         self.levelplot.set_logscale(self.panel.log and not self.panel.cummulative)
         
@@ -757,6 +767,9 @@ class LevelsPanel(BasePanel):
         self.addMenuItem(self.modeMenu, 'Normalize', self.toggle_log, checkcall=lambda: self.normalize)
         self.addMenuItem(self.modeMenu, 'Cummulative', self.toggle_cumm, checkcall=lambda: self.cummulative)
         
+        self.viewMenu = self.menuBar().addMenu("&View")
+        self.addMenuItem(self.viewMenu, 'Clear', lambda: self.clear(None))
+        
         self.addBaseMenu(['image'])
         
         self.levels.levelplot.blackPointChanged.connect(self.updateBlackPoint)
@@ -792,6 +805,10 @@ class LevelsPanel(BasePanel):
         self.offsetGainChanged.disconnect(targetPanel.viewMenu.changeOffsetGain)        
         self.blackWhiteChanged.disconnect(targetPanel.viewMenu.changeBlackWhite)        
         return targetPanel         
+        
+        
+    def clear(self, panid=None):
+        self.levels.levelplot.remove_all_but([], panid)
         
         
     def toggle_fitheight(self):

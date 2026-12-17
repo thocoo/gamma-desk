@@ -63,17 +63,26 @@ class AnalyseMenu(CheckMenu):
         imgpanel.roiConfigChanged.connect(statpanel.statistics.formatTable)
         
         
-    def showLevelsPanel(self):        
+    def showLevelsPanel(self):
         
         if not self.basePanel.bindedPanel('levels') is None:
             self.basePanel.bindedPanel('levels').show_me()
             return
-
-        imgpanel = gui.qapp.panels['image'][self.basePanel.panid]
-        levelspanel =  gui.qapp.panels.new('levels')
+            
+        levelPanelsIds = ['new'] + list(gui.qapp.panels['levels'].keys())
+        answer = gui.dialog.filterlist(levelPanelsIds, title='Levels')
         
-        imgpanel.addBindingTo('levels', levelspanel.panid)
-        levelspanel.addBindingTo('image', self.basePanel.panid)      
+        if answer == 'new':
+            #imgpanel = gui.qapp.panels['image'][self.basePanel.panid]
+            levelspanel =  gui.qapp.panels.new('levels')                       
+            self.basePanel.addBindingTo('levels', levelspanel.panid)
+            levelspanel.addBindingTo('image', self.basePanel.panid)      
+            
+        else:
+            panid = int(answer)            
+            self.basePanel.addBindingTo('levels', panid)
+            levelspanel = gui.qapp.panels['levels'][panid]
+            levelspanel.addBindingTo('image', self.basePanel.panid)  
     
 
     def horizontalSpectrogram(self):
