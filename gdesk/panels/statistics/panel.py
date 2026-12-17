@@ -116,6 +116,7 @@ class Statistics(QtWidgets.QWidget):
         self.feed_counter = 0        
         self.ref_metric = None
         self.columns = ["Name"]
+        self.rowNumberForMask = {}
 
         
     def initUi(self):        
@@ -331,57 +332,52 @@ class Statistics(QtWidgets.QWidget):
         self.table.resizeColumnsToContents()            
 
 
-    def formatTable(self):    
-    
-        chanstats = self.imviewer.imgdata.chanstats        
-        valid_stats_names = [name for name, stats in chanstats.items() if stats.is_valid() and stats.active] 
+    def formatTable(self):        
+        self.table.setRowCount(0)      
+        self.rowNumberForMask.clear()
         
-        if len(valid_stats_names) > 1: 
-            valid_stats_names = valid_stats_names + ['avg']
+
+    def createRowForRoi(self, panid, name, chanstats):
+        i = self.table.rowCount()
+        self.table.setRowCount(i+1)
+        
+        self.rowNumberForMask[(panid, name)] = i
+        
+        item_label = QtWidgets.QTableWidgetItem(f'{name}#{panid}')
+        
+        if name in ['avg', f'{self.ref_metric}/xx']:
+            stats = next(iter(chanstats.values()))
             
-        if not self.ref_metric is None:
-            valid_stats_names = valid_stats_names + [f'{self.ref_metric}/xx']            
-        
-        self.table.setRowCount(len(valid_stats_names))
-        
-        for i, name in enumerate(valid_stats_names):
-            item_label = QtWidgets.QTableWidgetItem(name)
+        else:
+            stats = chanstats[name]
+            R, G, B, A = stats.plot_color.getRgb()            
+            item_label.setBackground(QtGui.QColor(R, G, B, 128))                                        
             
-            if name in ['avg', f'{self.ref_metric}/xx']:
-                pass
+        self.table.setItem(i, 0, item_label)
+                    
+        for j, column in enumerate(self.columns[1:]):
+            props = stats.report_items[column]
+            
+            if props.get('rtype') == np.ndarray and not name in ['avg', f'{self.ref_metric}/xx']:
+                panid = gui.img.new()
+                panel = gui.qapp.panels['image'][panid]
                 
+                fmt = props.get('fmt', {})
+                
+                panel.long_title = f'{column}@{name}'
+                
+                if 'colormap' in fmt:
+                    gui.qapp.panels['image'][panid].viewMenu.colormap = fmt['colormap']
+                
+                item = ImageItem(panid)
+                self.table.setItem(i, 1 + j, item)    
+            
             else:
-                stats = chanstats[name]                               
-                R, G, B, A = stats.plot_color.getRgb()            
-                item_label.setBackground(QtGui.QColor(R, G, B, 128))                                        
+                item = QtWidgets.QTableWidgetItem('')
                 
-            self.table.setItem(i, 0, item_label)
-                        
-            for j, column in enumerate(self.columns[1:]):
-                props = stats.report_items[column]
-                
-                if props.get('rtype') == np.ndarray and not name in ['avg', f'{self.ref_metric}/xx']:
-                    panid = gui.img.new()
-                    panel = gui.qapp.panels['image'][panid]
-                    
-                    fmt = props.get('fmt', {})
-                    
-                    panel.long_title = f'{column}@{name}'
-                    
-                    if 'colormap' in fmt:
-                        gui.qapp.panels['image'][panid].viewMenu.colormap = fmt['colormap']
-                    
-                    item = ImageItem(panid)
-                    self.table.setItem(i, 1 + j, item)    
-                
-                else:
-                    item = QtWidgets.QTableWidgetItem('')
-                    
-                self.table.setItem(i, 1 + j, item)
-            
-        self.updateRowHeights()
-        self.updateStatistics()
-        self.table.resizeColumnsToContents()        
+            self.table.setItem(i, 1 + j, item)
+           
+        return i
         
         
     def clearStatistics(self):    
@@ -408,7 +404,7 @@ class Statistics(QtWidgets.QWidget):
                     item.setText('')
 
         
-    def updateStatistics(self):
+    def updateStatistics(self, panid=None):
         
         if not self.isVisible(): return
         
@@ -419,11 +415,22 @@ class Statistics(QtWidgets.QWidget):
             
         else:
             return
-            
-    
-        chanstats = self.imviewer.imgdata.chanstats 
+                 
+        if panid is None:
+            chanstats = self.imviewer.imgdata.chanstats
+            panid = self.imviewer.parent().parent().panid
+        else:
+            chanstats = gui.qapp.panels['image'][panid].imviewer.imgdata.chanstats
 
         colindnames = list(enumerate(self.columns[1:]))
+        
+        valid_stats_names = [name for name, stats in chanstats.items() if stats.is_valid() and stats.active]
+        
+        if len(valid_stats_names) > 1: 
+            valid_stats_names = valid_stats_names + ['avg']
+            
+        if not self.ref_metric is None:
+            valid_stats_names = valid_stats_names + [f'{self.ref_metric}/xx']         
         
         if not self.ref_metric is None:
             # Make sure the reference metric is calculated first
@@ -434,14 +441,25 @@ class Statistics(QtWidgets.QWidget):
                     break
 
         ref_value = None
-        
+        fitcontent = False
+                       
         for j, column in colindnames:
                      
             values = []
             
-            for i in range(self.table.rowCount()):
-                item = self.table.item(i, 0)                
-                name = item.text()                                
+            # for i in range(self.table.rowCount()):
+                # item = self.table.item(i, 0)                
+                # name = item.text()  
+
+            #for name in valid_stats_names + ['avg', f'{self.ref_metric}/xx']:
+            for name in valid_stats_names:
+                
+                if not (panid, name) in self.rowNumberForMask:
+                    i = self.createRowForRoi(panid, name, chanstats)
+                    fitcontent = True
+                    
+                else:
+                    i = self.rowNumberForMask[(panid, name)]
                 
                 if name == 'avg':
                     if len(values) == 0:
@@ -525,6 +543,10 @@ class Statistics(QtWidgets.QWidget):
                     
                 item = self.table.item(i, j+1)
                 item.setText(text)
+                
+        if fitcontent:
+            self.updateRowHeights()
+            self.table.resizeColumnsToContents()            
             
             
     def handleHeaderMenu(self, pos):
@@ -611,8 +633,8 @@ class StatisticsPanel(BasePanel):
         self.statistics.formatTable()
         
         
-    def updateStatistics(self):
-        self.statistics.updateStatistics()
+    def updateStatistics(self, image_panel_id, zoomFit=False):
+        self.statistics.updateStatistics(image_panel_id)
         
         
     def setActiveColumns(self, actives):
