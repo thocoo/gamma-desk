@@ -392,18 +392,6 @@ class GuiApplication(QApplication):
         self.windows[name] = window = MainWindow(self, name, parentName)
         window.setWindowIcon(self.appIcon)        
         window.installEventFilter(self.shortCutHostWatcher)
-
-        # winId() forces creation of the native window handle so windowHandle()
-        # is available immediately, without waiting for show().
-        # But his causes problems witk mouse cursors
-        #   The current mouse cursor becomes the default for the whole application
-        # window.winId()
-        # window.windowHandle().screenChanged.connect(
-            # lambda screen, w=window: logger.info(
-                # f"Window '{w.name}' moved to screen '{screen.name()}' "
-                # f"(devicePixelRatio={screen.devicePixelRatio()})"
-            # )
-        # )
         
         if not height is None and not width is None:
             window.resize(width, height)
