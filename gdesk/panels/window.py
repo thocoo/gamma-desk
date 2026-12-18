@@ -44,6 +44,42 @@ class DragState(enum.Enum):
     titlePressed = enum.auto()
     dragging = enum.auto()
     
+    
+class WindowCorner(QtWidgets.QWidget):
+    
+    def __init__(self, parent, menu):
+        super().__init__(parent)    
+        
+
+        self.panelBtn = QtWidgets.QToolButton(self)
+        self.panelBtn.setIcon(QtGui.QIcon(str(respath / 'icons' / ICP / 'application_split.png')))
+        self.panelBtn.clicked.connect(self.showActivePanelMenu)
+            
+        self.cycleTabBtn = QtWidgets.QToolButton(self)
+        self.cycleTabBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'layout_content.png')))
+        self.cycleTabBtn.clicked.connect(self.parent().toggle_tag_level)
+        self.cycleTabBtn.setMenu(menu)
+        #self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)        
+        self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.InstantPopup)
+        
+        hboxlayout = QtWidgets.QHBoxLayout()
+        hboxlayout.setContentsMargins(0, 0, 0, 0)               
+        hboxlayout.setSpacing(0)             
+        self.setLayout(hboxlayout)
+
+        hboxlayout.addWidget(self.panelBtn)
+        hboxlayout.addWidget(self.cycleTabBtn)          
+
+
+    def showActivePanelMenu(self):
+        container = self.parent().parent().container
+        
+        if len(container.panelIds) > 1:
+            print(f'More then 1 panel {container.panelIds}')
+            return
+            
+        container.laywidget.pinMenu.exec_(QtGui.QCursor.pos())
+    
         
 class MainWindow(QMainWindow):
     """
@@ -168,13 +204,17 @@ class MainWindow(QMainWindow):
         self.panelsDialogBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup) 
         self.menuBar().setCornerWidget(self.panelsDialogBtn, corner= Qt.TopLeftCorner)
         
-        self.cycleTabBtn = QtWidgets.QToolButton(self)
-        self.cycleTabBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'layout_content.png')))
-        self.cycleTabBtn.clicked.connect(self.toggle_tag_level)
-        self.cycleTabBtn.setMenu(self.windowMenu)
-        self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)        
+        #self.cycleTabBtn = QtWidgets.QToolButton(self)
+        #self.cycleTabBtn.setIcon(QIcon(str(respath / 'icons' / ICP / 'layout_content.png')))
+        #self.cycleTabBtn.clicked.connect(self.toggle_tag_level)
+        #self.cycleTabBtn.setMenu(self.windowMenu)
+        #self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.MenuButtonPopup)        
         #self.cycleTabBtn.setPopupMode(QtWidgets.QToolButton.InstantPopup)        
-        self.menuBar().setCornerWidget(self.cycleTabBtn, corner= Qt.TopRightCorner)
+        #self.menuBar().setCornerWidget(self.cycleTabBtn, corner= Qt.TopRightCorner)
+        
+        self.rightCorner = WindowCorner(self, self.windowMenu)
+        self.rightCorner.cycleTabBtn.clicked.connect(self.toggle_tag_level)        
+        self.menuBar().setCornerWidget(self.rightCorner, corner= Qt.TopRightCorner)
         
     @property
     def windowName(self):
@@ -187,6 +227,14 @@ class MainWindow(QMainWindow):
         
     def cycle_tag_level(self):
         self.container.cycle_tag_level()
+        
+
+    def updateCornerWidgetState(self):        
+        if len(self.container.panelIds) == 1:
+            self.rightCorner.panelBtn.show()
+            
+        else:
+            self.rightCorner.panelBtn.hide()
         
         
     def remove_panel_menu(self):

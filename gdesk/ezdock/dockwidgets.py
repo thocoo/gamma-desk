@@ -508,9 +508,7 @@ class DockContainer(QWidget):
                 self.taglevel = 1
             
         self.laywidget = self.make_layout_widget_branch(layout_struct.root, parentnode)
-        self.laywidget.show()        
-        #self.show_all(self.laywidget)
-        
+        self.laywidget.show()                
         self.layout().addWidget(self.laywidget)        
 
     def detach_panels(self):        
@@ -545,6 +543,8 @@ class DockContainer(QWidget):
         ls = self.get_layout_struct()
         ls.compact()
         self.update_layout(ls)
+        self.window().updateCornerWidgetState()
+        
 
     def distribute(self):
         ls = self.get_layout_struct()
